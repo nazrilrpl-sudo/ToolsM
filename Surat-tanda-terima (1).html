@@ -101,6 +101,40 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--in
 .rmr b{display:block;font-weight:400;word-break:break-word}
 .rmr small{display:block;font-size:11.5px;color:var(--ink-3)}
 .add{display:flex;gap:6px;margin-top:8px}
+.grp-h{grid-template-columns:auto auto 1fr auto!important;gap:8px!important;padding-left:4px!important}
+.grip{width:26px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--ink-3);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.grip:hover{background:var(--line-2);color:var(--accent)}
+.grp{position:relative}
+.grp-h{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.grp.armed{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20,99,238,.35)}
+.grp.dragging{opacity:.4}
+.grp.drop-before,.grp.drop-after{overflow:visible}
+.grp.drop-before::before,.grp.drop-after::after{content:'';position:absolute;left:0;right:0;height:4px;border-radius:4px;background:var(--accent);z-index:2}
+.grp.drop-before::before{top:-6px}
+.grp.drop-after::after{bottom:-6px}
+.ghost{position:fixed;z-index:50;pointer-events:none;padding:8px 14px;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
+body.sorting,body.sorting *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.hint{margin:8px 2px 0;font-size:12px;color:var(--ink-3)}
+#imp{width:min(480px,calc(100vw - 32px));border:0;border-radius:14px;padding:20px;background:#fff;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#imp::backdrop{background:rgba(10,25,60,.5)}
+#imp h3{margin:0 0 10px;font:17px/1.3 var(--ui-m)}
+#impBody{max-height:55vh;overflow-y:auto}
+.impbar{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.acts{display:flex;flex-direction:column;gap:8px}
+.act{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;text-align:left;cursor:pointer;transition:transform .1s,box-shadow .15s,filter .15s}
+.act:hover{box-shadow:0 4px 14px rgba(20,50,110,.18);filter:brightness(1.04)}
+.act:active{transform:scale(.98)}
+.act .ai{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
+.act .at{flex:1;min-width:0}
+.act .at b{display:block;font:14.5px/1.25 var(--ui-m)}
+.act .at small{display:block;font-size:11.5px;line-height:1.3;opacity:.85}
+.act.xls{background:linear-gradient(100deg,#138a4b,#0b6b39);border-color:transparent;color:#fff}
+.act.xls .ai{background:#fff;color:#0f7b42}
+.act.add{background:#e8f0ff;border-color:#9dbcf7;color:#0a46c2}
+.act.add .ai{background:#1463ee;color:#fff}
+.act.bin{min-height:48px;color:#43557a}
+.act.bin .ai{width:32px;height:32px;margin:0 3px;background:#fdecec;color:#c92a30}
+.act .cnt{min-width:26px;padding:2px 8px;border-radius:99px;background:#e7eefa;text-align:center;font-weight:400}
 .empty{padding:24px 8px;color:var(--ink-3);text-align:center;font-size:13px}
 
 .main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:hidden}
@@ -379,8 +413,12 @@ body[data-pno="on"] .pno{display:block}
         </section>
         <section class="sec">
           <h2><span class="si"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4h10v17M14 10h6v11M3 21h18M8 8h2M8 12h2M8 16h2"/></svg></span>Cabang dan Nama</h2>
-        <button class="btn newbtn" id="newBtn">+ Tambah cabang / lembaran baru</button>
-        <button class="btn trashbtn" id="trashBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg> Terhapus <b id="trashCount">0</b></button>
+        <div class="acts">
+          <button type="button" class="act xls" id="xlsBtn"><span class="ai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg></span><span class="at"><b>Upload File Excel</b><small>Nama baru otomatis ditambahkan (.xlsx)</small></span></button>
+          <button type="button" class="act add" id="newBtn"><span class="ai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="at"><b>Tambah Cabang Baru</b><small>Isi lembaran dan nama secara manual</small></span></button>
+          <button type="button" class="act bin" id="trashBtn"><span class="ai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></span><span class="at"><b>Data Terhapus</b><small>Lihat dan pulihkan</small></span><b class="cnt" id="trashCount">0</b></button>
+          <input type="file" id="xlsFile" accept=".xlsx" hidden>
+        </div>
         <section class="card-s" id="newForm" hidden>
           <label class="f">Cabang (tertulis setelah &ldquo;Cabang :&rdquo;)<input class="in" id="newLabel" placeholder="mis. Mojokerto" autocomplete="off"></label>
           <label class="f">Jenis (opsional, tidak ikut tercetak)<input class="in" id="newTag" placeholder="mis. VIVA" autocomplete="off"></label>
@@ -396,7 +434,9 @@ body[data-pno="on"] .pno{display:block}
           <button class="btn sm" id="openAll">Buka semua</button>
           <button class="btn sm" id="closeAll">Tutup semua</button>
         </div>
+        <div class="hint">Untuk mengubah urutan cetak: klik kotak cabang 2 kali, tahan di klik kedua, lalu geser.</div>
         <div id="list"></div>
+        <button class="btn sm" id="resetOrder" style="margin-top:8px">Kembalikan urutan awal</button>
         </section>
       </div>
       <div class="pane" id="paneInfo" hidden></div>
@@ -435,6 +475,11 @@ body[data-pno="on"] .pno{display:block}
       <div><button class="btn" id="askNo" value="no">Batal</button><button class="btn danger" id="askOk" value="ok">Hapus</button></div>
     </form>
   </dialog>
+  <dialog id="imp" aria-labelledby="impTitle">
+    <h3 id="impTitle">Hasil upload Excel</h3>
+    <div id="impBody"></div>
+    <div class="impbar"><button class="btn danger" id="impUndo">Batalkan upload ini</button><form method="dialog"><button class="btn primary" style="height:34px">Selesai</button></form></div>
+  </dialog>
   <dialog id="trash" aria-labelledby="trashTitle">
     <h3 id="trashTitle">Data terhapus</h3>
     <div id="trashList"></div>
@@ -468,13 +513,19 @@ function defaults(){
   const b = new Date(a.getFullYear(), a.getMonth()+1, 15);
   return { pStart: iso(a), pEnd: iso(b), sender:'Yuni', sDate: iso(t), knower:'Hartini', kDate: iso(t), recv:'', dfmt:'en', zoom:70, topmm:8 };
 }
-let S = { cfg: defaults(), off:{}, removed:{}, edits:{}, labels:{}, tags:{}, modes:{}, custom:{}, open:{}, newGroups:[], delG:{}, trash:[] };
+let S = { cfg: defaults(), off:{}, removed:{}, edits:{}, labels:{}, tags:{}, modes:{}, order:[], secs:{}, custom:{}, open:{}, newGroups:[], delG:{}, trash:[] };
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) { const p = JSON.parse(raw); S = Object.assign(S, p, { cfg: Object.assign(S.cfg, p.cfg||{}) }); }
 } catch(e) {}
 const allGroups = () => BASE.concat(S.newGroups||[]);
-function rebuild(){ GROUPS = allGroups().filter(g=>!S.delG[g.id]); }
+// urutan cabang = urutan di daftar, di pratinjau, dan saat dicetak
+function ordered(){
+  const pos = new Map((S.order||[]).map((id,i)=>[id,i]));
+  const at = g => pos.has(g.id) ? pos.get(g.id) : 1e9; // cabang baru di paling bawah
+  return allGroups().sort((a,b)=>at(a)-at(b)).map(g=>S.secs[g.id] ? Object.assign({}, g, {sec:S.secs[g.id]}) : g);
+}
+function rebuild(){ GROUPS = ordered().filter(g=>!S.delG[g.id]); }
 rebuild();
 let saveT;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -563,7 +614,7 @@ function renderSheets(){
   const view = list.filter(x=>pm==='all' || x.type===pm);
   view.forEach((x,i)=>{
     const label = labelOf(x.g), tag = tagOf(x.g);
-    html += '<div class="page" data-no="'+(i+1)+'"><div class="pg-lab"><b>Halaman '+(i+1)+' dari '+view.length+'</b> &middot; '+esc(label)+(tag?' '+esc(tag):'')+x.part+' &middot; '+x.type.toUpperCase()+'</div>'
+    html += '<div class="page" data-g="'+x.g.id+'" data-no="'+(i+1)+'"><div class="pg-lab"><b>Halaman '+(i+1)+' dari '+view.length+'</b> &middot; '+esc(label)+(tag?' '+esc(tag):'')+x.part+' &middot; '+x.type.toUpperCase()+'</div>'
           + sheetHTML(x.type, label, x.pg, i+1, view.length)+'</div>';
   });
   stats = {half, full, groups, names, shown: view.length};
@@ -584,7 +635,7 @@ function renderSheets(){
 const TRASH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
 // semua yang sudah dihapus: cabang, nama bawaan, dan nama tambahan
 function trashItems(){
-  const gs = allGroups(), cab = g => g.sec+' - '+labelOf(g)+(tagOf(g)?' '+tagOf(g):'');
+  const gs = ordered(), cab = g => g.sec+' - '+labelOf(g)+(tagOf(g)?' '+tagOf(g):'');
   const out = gs.filter(g=>S.delG[g.id]).map(g=>({type:'g', id:g.id, title:cab(g), sub:'Cabang'}));
   const sub = g => 'Nama di '+cab(g)+(S.delG[g.id]?' (cabangnya ikut dipulihkan)':'');
   for (const g of gs) g.names.forEach((x,i)=>{ const k = g.id+'#'+i; if (S.removed[k]) out.push({type:'n', id:k, g:g.id, title:S.edits[k]||x.n, sub:sub(g)}); });
@@ -598,6 +649,7 @@ function renderTrash(){
     ? items.map(x=>'<div class="rmr"><div><b>'+esc(x.title)+'</b><small>'+esc(x.sub)+'</small></div><button class="btn sm" data-type="'+x.type+'" data-id="'+esc(x.id)+'"'+(x.g?' data-g="'+x.g+'"':'')+'>Pulihkan</button></div>').join('')
     : '<div class="empty">Belum ada yang dihapus.</div>';
 }
+const GRIP = '<svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="14" r="1.6"/><circle cx="10" cy="14" r="1.6"/></svg>';
 const CARET = '<svg class="caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>';
 function sizeBadge(g){
   const p = plan(g);
@@ -621,6 +673,7 @@ function groupHTML(g, q){
       + '<label class="f">Ukuran kertas<select class="in mode" data-g="'+g.id+'">'
       + ['auto|Otomatis','half|Half','full|Full'].map(o=>{const [v,t]=o.split('|');return '<option value="'+v+'"'+(modeOf(g)===v?' selected':'')+'>'+t+'</option>';}).join('')
       + '</select></label>'
+      + '<label class="f">Urutan cetak ke<input class="in pos" type="number" inputmode="numeric" min="1" max="'+GROUPS.length+'" data-g="'+g.id+'" value="'+(GROUPS.indexOf(g)+1)+'"></label>'
       + '</div><div class="names">'
       + shown.map(x=>'<label class="nm'+(isOn(x.k)?'':' off')+'"><input type="checkbox" class="chk nmc" data-k="'+esc(x.k)+'"'+(isOn(x.k)?' checked':'')+'><span class="n">'+esc(x.n)+'</span>'
         + (x.t&&!x.c?'<span class="t">'+esc(x.t)+'</span>':'')
@@ -629,20 +682,23 @@ function groupHTML(g, q){
       + '</div><div class="add"><input class="in addin" data-g="'+g.id+'" placeholder="Tambah nama ke cabang ini"><button class="btn sm addbtn" data-g="'+g.id+'">Tambah</button></div></div>';
   }
   return '<div class="grp'+(open?' open':'')+'" data-g="'+g.id+'">'
-    + '<div class="grp-h" data-toggle="'+g.id+'"><input type="checkbox" class="chk gc" data-g="'+g.id+'" '+(all.length && on===all.length?'checked':'')+' aria-label="Pilih semua nama di '+esc(labelOf(g))+'">'
+    + '<div class="grp-h" data-toggle="'+g.id+'"><button type="button" class="grip" data-g="'+g.id+'" title="Geser untuk memindahkan" aria-label="Pindahkan '+esc(labelOf(g)+' '+tagOf(g))+' (geser, atau tombol panah atas dan bawah)">'+GRIP+'</button><input type="checkbox" class="chk gc" data-g="'+g.id+'" '+(all.length && on===all.length?'checked':'')+' aria-label="Pilih semua nama di '+esc(labelOf(g))+'">'
     + '<div class="g-main"><div class="g-name">'+esc(labelOf(g))+tag+'</div><div class="g-sub">'+on+' dari '+all.length+' nama dipilih</div></div>'
     + '<div class="g-right">'+sizeBadge(g)+'<button class="delg" data-delg="'+g.id+'" title="Hapus cabang" aria-label="Hapus cabang '+esc(labelOf(g)+' '+tagOf(g))+'">'+TRASH+'</button>'+CARET+'</div></div>'+b+'</div>';
 }
 function renderList(){
   const q = $('q').value.trim().toLowerCase();
-  const secs = {};
-  for (const g of GROUPS) (secs[g.sec] = secs[g.sec] || []).push(g);
+  const runs = []; // judul bagian mengikuti urutan cetak
+  for (const g of GROUPS){
+    const last = runs[runs.length-1];
+    if (last && last.sec===g.sec) last.list.push(g); else runs.push({sec:g.sec, list:[g]});
+  }
   let html = '';
-  for (const s in secs){
-    const items = secs[s].map(g=>groupHTML(g,q)).join('');
+  for (const r of runs){
+    const items = r.list.map(g=>groupHTML(g,q)).join('');
     if (!items) continue;
-    const sel = secs[s].reduce((a,g)=>a+gNames(g).filter(x=>isOn(x.k)).length,0);
-    html += '<div class="sec-h"><span>'+esc(s)+'</span><span>'+sel+' nama</span></div>'+items;
+    const sel = GROUPS.filter(g=>g.sec===r.sec).reduce((a,g)=>a+gNames(g).filter(x=>isOn(x.k)).length,0);
+    html += '<div class="sec-h"><span>'+esc(r.sec)+'</span><span>'+sel+' nama</span></div>'+items;
   }
   $('list').innerHTML = html || '<div class="empty">Tidak ada nama atau cabang yang cocok.</div>';
   // status tri-state
@@ -755,9 +811,120 @@ $('trashList').addEventListener('click', e=>{
   rebuild(); refresh();
 });
 
+// ---------- urutan cabang ----------
+function moveGroup(id, targetId, after){
+  const target = GROUPS.find(g=>g.id===targetId);
+  if (!target || id===targetId) return;
+  const ids = ordered().map(g=>g.id).filter(x=>x!==id);
+  ids.splice(ids.indexOf(targetId) + (after?1:0), 0, id);
+  S.order = ids; S.secs[id] = target.sec;
+  rebuild(); refresh(); showInPreview(id);
+}
+function moveTo(id, n){
+  const from = GROUPS.findIndex(g=>g.id===id);
+  const to = Math.min(GROUPS.length, Math.max(1, n||from+1)) - 1;
+  if (to===from){ renderList(); return; }
+  moveGroup(id, GROUPS[to].id, to>from);
+}
+function showInPreview(id){
+  const pg = $('stage').querySelector('.page[data-g="'+id+'"]'), w = $('wrap');
+  if (!pg || phone.matches) return;
+  w.scrollTop += pg.getBoundingClientRect().top - w.getBoundingClientRect().top - 12;
+  trackPage();
+}
+
+let drag = null;
+let lastTap = null, toggleT = null, noClick = false; // klik 1x = buka kartu, klik 2x + tahan = pindahkan
+function startDrag(id, e){
+  drag = {id, pid:e.pointerId, x:e.clientX, y:e.clientY, y0:e.clientY, moved:false, to:null, ghost:null};
+  const card = $('list').querySelector('.grp[data-g="'+id+'"]'); if (card) card.classList.add('armed');
+  requestAnimationFrame(dragLoop);
+}
+function dragMark(){
+  const el = document.elementFromPoint(drag.x, drag.y);
+  if (!el || !$('list').contains(el)) return;
+  let card = el.closest('.grp'), after = false;
+  if (card){ const r = card.getBoundingClientRect(); after = drag.y > r.top + r.height/2; }
+  else if (el.closest('.sec-h')) card = el.closest('.sec-h').nextElementSibling;
+  if (!card) return;
+  clearMark();
+  if (card.dataset.g===drag.id){ drag.to = null; return; }
+  card.classList.add(after?'drop-after':'drop-before');
+  drag.to = {id:card.dataset.g, after};
+}
+function clearMark(){ document.querySelectorAll('.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-before','drop-after')); }
+function dragLoop(){ // gulir otomatis saat kartu dibawa ke tepi atas/bawah
+  if (!drag) return;
+  if (drag.moved){
+    const box = document.querySelector('.side-in');
+    const own = !phone.matches;
+    const top = own ? box.getBoundingClientRect().top : 0;
+    const bottom = own ? box.getBoundingClientRect().bottom : window.innerHeight - 70;
+    let v = 0;
+    if (drag.y < top+60) v = -Math.min(18, (top+60-drag.y)/4);
+    else if (drag.y > bottom-60) v = Math.min(18, (drag.y-bottom+60)/4);
+    if (v){ if (own) box.scrollTop += v; else window.scrollBy(0,v); dragMark(); }
+  }
+  requestAnimationFrame(dragLoop);
+}
+function dragEnd(drop){
+  if (!drag) return;
+  const {id, to, ghost} = drag; drag = null;
+  if (ghost) ghost.remove();
+  clearMark(); document.body.classList.remove('sorting');
+  document.querySelectorAll('.grp.dragging,.grp.armed').forEach(x=>x.classList.remove('dragging','armed'));
+  if (drop && to) moveGroup(id, to.id, to.after);
+}
+$('list').addEventListener('pointerdown', e=>{
+  noClick = false;
+  if (drag || e.button!==0) return;
+  const grip = e.target.closest('.grip');
+  if (grip){ e.preventDefault(); startDrag(grip.dataset.g, e); return; }
+  const head = e.target.closest('.grp-h');
+  if (!head || e.target.closest('input,.delg')){ lastTap = null; return; }
+  const id = head.dataset.toggle, t = lastTap;
+  if (t && t.id===id && e.timeStamp-t.time < 450 && Math.hypot(e.clientX-t.x, e.clientY-t.y) < 30){
+    clearTimeout(toggleT); lastTap = null; noClick = true;
+    e.preventDefault(); startDrag(id, e);
+  } else lastTap = {id, time:e.timeStamp, x:e.clientX, y:e.clientY};
+});
+// di HP: saat memindahkan, layar tidak ikut tergulir
+window.addEventListener('touchmove', e=>{ if (drag && e.cancelable) e.preventDefault(); }, {passive:false});
+$('list').addEventListener('contextmenu', e=>{ if (e.target.closest('.grp-h')) e.preventDefault(); });
+window.addEventListener('pointermove', e=>{
+  if (!drag || e.pointerId!==drag.pid) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (!drag.moved){
+    if (Math.abs(drag.y-drag.y0) < 6) return;
+    drag.moved = true;
+    const g = GROUPS.find(x=>x.id===drag.id);
+    drag.ghost = document.createElement('div'); drag.ghost.className = 'ghost';
+    drag.ghost.textContent = labelOf(g)+(tagOf(g)?' '+tagOf(g):'');
+    document.body.appendChild(drag.ghost);
+    document.body.classList.add('sorting');
+    $('list').querySelector('.grp[data-g="'+drag.id+'"]').classList.add('dragging');
+  }
+  drag.ghost.style.left = (drag.x+14)+'px'; drag.ghost.style.top = (drag.y-18)+'px';
+  dragMark();
+});
+window.addEventListener('pointerup', e=>{ if (drag && e.pointerId===drag.pid) dragEnd(true); });
+window.addEventListener('pointercancel', e=>{ if (drag && e.pointerId===drag.pid) dragEnd(false); });
+window.addEventListener('keydown', e=>{ if (e.key==='Escape') dragEnd(false); });
+$('list').addEventListener('keydown', e=>{
+  if (e.target.classList.contains('pos') && e.key==='Enter'){ e.target.blur(); return; }
+  const grip = e.target.closest('.grip');
+  if (!grip || (e.key!=='ArrowUp' && e.key!=='ArrowDown')) return;
+  e.preventDefault();
+  const id = grip.dataset.g;
+  moveTo(id, GROUPS.findIndex(g=>g.id===id) + (e.key==='ArrowUp' ? 0 : 2));
+  const again = $('list').querySelector('.grip[data-g="'+id+'"]'); if (again) again.focus();
+});
+$('resetOrder').onclick = ()=>ask('Kembalikan urutan awal?', 'Urutan cabang kembali seperti semula. Cabang tambahan ada di paling bawah.', 'Kembalikan', ()=>{ S.order = []; S.secs = {}; rebuild(); refresh(); });
+
 // ---------- events ----------
 const L = $('list');
 L.addEventListener('click', e=>{
+  if (e.target.closest('.grip')) return;
   const del = e.target.closest('[data-del]');
   if (del){ e.preventDefault(); const id=del.dataset.del, i=+del.dataset.i;
     ask('Hapus nama?', 'Nama "'+S.custom[id][i]+'" akan dihapus. Bisa dipulihkan lewat tombol Terhapus.', 'Hapus', ()=>{ S.trash.push({g:id, n:S.custom[id].splice(i,1)[0]}); refresh(); }); return; }
@@ -773,7 +940,11 @@ L.addEventListener('click', e=>{
   if (add){ addName(add.dataset.g); return; }
   if (e.target.closest('.chk,.nm,.add,.row2,input,select,label')) return;
   const t = e.target.closest('[data-toggle]');
-  if (t){ const id=t.dataset.toggle; S.open[id] = !S.open[id]; renderList(); save(); }
+  if (t){
+    if (noClick){ noClick = false; return; }
+    const id=t.dataset.toggle; clearTimeout(toggleT); // tunggu sebentar, siapa tahu ini klik 2 kali
+    toggleT = setTimeout(()=>{ if (drag) return; S.open[id] = !S.open[id]; renderList(); save(); }, 320);
+  }
 });
 L.addEventListener('change', e=>{
   const el = e.target;
@@ -787,6 +958,7 @@ L.addEventListener('change', e=>{
     el.closest('.nm').classList.toggle('off', !el.checked);
     renderSheets(); refreshBadges(); save(); return;
   }
+  if (el.classList.contains('pos')){ moveTo(el.dataset.g, parseInt(el.value,10)); return; }
   if (el.classList.contains('mode')){ S.modes[el.dataset.g] = el.value; renderSheets(); refreshBadges(); save(); }
 });
 L.addEventListener('input', e=>{
@@ -870,6 +1042,151 @@ $('print').onclick = ()=>{
   if (!stats.shown){ return; }
   document.body.dataset.print = pm;
   window.print();
+};
+
+// ---------- upload Excel (sheet KECIL: Nama | Cabang | KKA/KMB) ----------
+async function unzip(buf){
+  const v = new DataView(buf), u = new Uint8Array(buf), td = new TextDecoder();
+  let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e,true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('File ini bukan Excel .xlsx.');
+  const files = {};
+  let p = v.getUint32(e+16,true);
+  for (let i=v.getUint16(e+10,true); i>0; i--){
+    const method = v.getUint16(p+10,true), size = v.getUint32(p+20,true), nl = v.getUint16(p+28,true), off = v.getUint32(p+42,true);
+    const name = td.decode(u.subarray(p+46, p+46+nl));
+    const start = off + 30 + v.getUint16(off+26,true) + v.getUint16(off+28,true);
+    files[name] = {method, data:u.subarray(start, start+size)};
+    p += 46 + nl + v.getUint16(p+30,true) + v.getUint16(p+32,true);
+  }
+  return async name => {
+    const f = files[name]; if (!f) return null;
+    const text = f.method === 0 ? td.decode(f.data)
+      : await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    return new DOMParser().parseFromString(text, 'application/xml');
+  };
+}
+const tags = (el, name) => Array.from(el.getElementsByTagNameNS('*', name));
+const clean = s => String(s == null ? '' : s).replace(/\s+/g,' ').trim();
+
+async function readExcel(buf){
+  if (!window.DecompressionStream) throw new Error('Browser ini terlalu lama. Perbarui Chrome/Edge lalu coba lagi.');
+  const get = await unzip(buf);
+  const wb = await get('xl/workbook.xml'), rels = await get('xl/_rels/workbook.xml.rels');
+  if (!wb || !rels) throw new Error('File ini bukan Excel .xlsx.');
+  const ss = await get('xl/sharedStrings.xml');
+  const strings = ss ? tags(ss,'si').map(si=>tags(si,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')) : [];
+  const sheets = tags(wb,'sheet').sort((a,b)=>(clean(b.getAttribute('name')).toUpperCase()==='KECIL') - (clean(a.getAttribute('name')).toUpperCase()==='KECIL'));
+  for (const sh of sheets){
+    const rid = sh.getAttribute('r:id');
+    const rel = tags(rels,'Relationship').find(r=>r.getAttribute('Id')===rid);
+    if (!rel) continue;
+    const t = rel.getAttribute('Target');
+    const doc = await get(t.startsWith('/') ? t.slice(1) : 'xl/'+t);
+    if (!doc) continue;
+    const rows = [];
+    let sec = null;
+    for (const row of tags(doc,'row')){
+      const cell = {};
+      for (const c of tags(row,'c')){
+        const col = (c.getAttribute('r')||'').replace(/\d+/g,'');
+        if (!/^[ABC]$/.test(col)) continue;
+        const type = c.getAttribute('t');
+        const val = tags(c,'v')[0];
+        cell[col] = clean(type==='inlineStr' ? tags(c,'t').map(x=>x.textContent).join('') : !val ? '' : type==='s' ? strings[+val.textContent] : val.textContent);
+      }
+      if ((cell.A||'').toUpperCase()==='NAMA' && (cell.B||'').toUpperCase()==='CABANG'){ sec = (cell.C||'KKA').toUpperCase(); continue; }
+      if (sec && cell.A && cell.B) rows.push({sec, name:cell.A.toUpperCase(), cab:cell.B, c:cell.C||''});
+    }
+    if (rows.length) return rows;
+  }
+  throw new Error('Tidak ada sheet dengan judul kolom "Nama" dan "Cabang". Pakai format file yang sama.');
+}
+
+const flat = s => clean(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const titleCase = s => clean(s).toLowerCase().replace(/(^|[\s\-\/(])([a-z])/g, (m,a,b)=>a+b.toUpperCase());
+
+function importRows(rows){
+  const before = JSON.stringify({custom:S.custom, newGroups:S.newGroups, order:S.order});
+  const groups = ordered(); // termasuk cabang yang dihapus, supaya tidak ditambahkan lagi
+  // semua nama yang sudah ada di web (termasuk yang sudah dihapus / diganti)
+  const have = [];
+  for (const g of groups){
+    g.names.forEach((x,i)=>{ const e = S.edits[g.id+'#'+i]; have.push({g, n:flat(e||x.n), alt:flat(x.n), show:e||x.n, used:false}); });
+    (S.custom[g.id]||[]).forEach(n=>have.push({g, n:flat(n), alt:flat(n), show:n, used:false}));
+  }
+  S.trash.forEach(t=>{ const g = groups.find(x=>x.id===t.g); if (g) have.push({g, n:flat(t.n), alt:flat(t.n), show:t.n, used:false}); });
+
+  const findGroup = (sec, cab, c) => {
+    let label = cab, tag = '';
+    const mill = /^MILL\s+(.+)$/i.exec(cab);
+    if (mill){ label = mill[1]; tag = 'MILL'; }
+    const code = clean(c.replace(/\(.*?\)/g,'')).toUpperCase();
+    const same = groups.filter(g=>g.sec.toUpperCase()===sec && (flat(g.label)===flat(label) || flat(labelOf(g))===flat(label)));
+    const byTag = t => same.find(g=>flat(tagOf(g))===flat(t) || flat(g.tag)===flat(t));
+    if (!tag && code){
+      // di bagian KKA kolom ketiga = jenis; di bagian KMB hanya kode PT (selain KMB/TMI), sisanya catatan
+      if (sec==='KKA' && code.length<=10) tag = code;
+      else if (byTag(code) || (/^[A-Z]{2,4}$/.test(code) && code!=='KMB' && code!=='TMI')) tag = code;
+    }
+    const found = byTag(tag);
+    return {found, label:titleCase(label), tag};
+  };
+
+  const todo = rows.map(r=>Object.assign({r}, findGroup(r.sec, r.cab, r.c)));
+  const match = (x, sameGroup) => have.find(h=>!h.used && (h.n===flat(x.r.name) || h.alt===flat(x.r.name)) && (!sameGroup || (x.found && h.g.id===x.found.id)));
+  todo.forEach(x=>{ const h = match(x,true); if (h){ h.used = true; x.done = true; } });
+  const moved = [], added = [];
+  todo.filter(x=>!x.done).forEach(x=>{
+    const h = match(x,false);
+    if (h){ h.used = true; x.done = true; moved.push({name:x.r.name, from:h.g, to:x.label+(x.tag?' '+x.tag:''), sec:x.r.sec}); }
+  });
+
+  let newCab = 0;
+  const ids = groups.map(g=>g.id);
+  for (const x of todo.filter(x=>!x.done)){
+    let g = x.found || findGroup(x.r.sec, x.r.cab, x.r.c).found;
+    if (!g){
+      g = {id:'new-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), sec:x.r.sec, label:x.label, tag:x.tag, names:[], isNew:true};
+      S.newGroups.push(g); newCab++;
+      let at = -1; groups.forEach((o,i)=>{ if (o.sec.toUpperCase()===x.r.sec) at = i; });
+      if (at<0){ groups.push(g); ids.push(g.id); } else { groups.splice(at+1,0,g); ids.splice(at+1,0,g.id); }
+    }
+    if ((S.custom[g.id]||[]).some(n=>flat(n)===flat(x.r.name))) continue; // baris dobel di file
+    (S.custom[g.id] = S.custom[g.id] || []).push(x.r.name);
+    const like = have.find(h=>h.g.id===g.id && h.n.length>5 && (flat(x.r.name).startsWith(h.n) || h.n.startsWith(flat(x.r.name))));
+    added.push({name:x.r.name, g, like: like ? like.show : '', off:!!S.delG[g.id]});
+  }
+  if (newCab) S.order = ids;
+  rebuild(); refresh();
+  return {added, moved, newCab, extra: have.filter(h=>!h.used && !S.delG[h.g.id]).length, total: rows.length, before};
+}
+
+let undoImport = null;
+const cabName = g => g.sec+' - '+labelOf(g)+(tagOf(g)?' '+tagOf(g):'');
+function showImport(html, canUndo){
+  $('impBody').innerHTML = html; $('impUndo').hidden = !canUndo; $('imp').showModal();
+}
+$('xlsBtn').onclick = ()=>$('xlsFile').click();
+$('xlsFile').addEventListener('change', async e=>{
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const r = importRows(await readExcel(await file.arrayBuffer()));
+    undoImport = r.before;
+    const row = (b, s) => '<div class="rmr"><div><b>'+esc(b)+'</b><small>'+esc(s)+'</small></div></div>';
+    let h = '<p><b>'+r.added.length+' nama baru ditambahkan</b>'+(r.newCab?', '+r.newCab+' cabang baru':'')+' (dari '+r.total+' baris di file).</p>';
+    h += r.added.map(a=>row(a.name, cabName(a.g)+(a.off?' · cabang ini sedang di Terhapus':'')+(a.like?' · mirip dengan "'+a.like+'" yang sudah ada, cek apakah orang yang sama':''))).join('');
+    if (r.moved.length) h += '<p><b>'+r.moved.length+' nama beda cabang dengan file</b> (tidak dipindah otomatis):</p>' + r.moved.map(m=>row(m.name, 'di web: '+cabName(m.from)+' · di file: '+m.sec+' - '+m.to)).join('');
+    if (r.extra) h += '<p>'+r.extra+' nama di web tidak ada di file ini. Tidak dihapus.</p>';
+    showImport(h, r.added.length>0);
+  } catch(err) {
+    showImport('<p>'+esc(err.message || 'File tidak bisa dibaca.')+'</p>', false);
+  }
+});
+$('impUndo').onclick = ()=>{
+  if (undoImport){ Object.assign(S, JSON.parse(undoImport)); undoImport = null; rebuild(); refresh(); }
+  $('imp').close();
 };
 
 document.body.dataset.halfpaper = S.cfg.halfpaper || 'f4';
